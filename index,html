@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Download — Your Game</title>
+  <meta name="description" content="Professional single-page site for direct game download." />
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#5eead4; --glass:rgba(255,255,255,0.03);
+    }
+    [data-theme='light']{ --bg:#f6f8fb; --card:#ffffff; --muted:#586070; --accent:#0ea5a4; --glass:rgba(15,23,42,0.03);} 
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;color:var(--muted);background:linear-gradient(180deg,var(--bg), #071029);}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#062; font-weight:700}
+    h1{margin:0;color:var(--accent);font-size:18px}
+    .container{min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;padding:28px}
+    .card{width:980px;max-width:96%;background:linear-gradient(180deg,var(--card),rgba(255,255,255,0.02));border-radius:14px;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.6);display:grid;grid-template-columns:260px 1fr;gap:20px}
+    .cover{border-radius:10px;overflow:hidden;background:var(--glass);display:flex;align-items:center;justify-content:center;padding:8px}
+    .cover img{width:100%;height:100%;object-fit:cover}
+    .meta h2{margin:0;color:#fff;font-size:22px}
+    .meta p{margin:8px 0 18px;color:var(--muted)}
+    .info{display:flex;gap:12px;margin-bottom:18px}
+    .pill{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+    .download-row{display:flex;gap:12px;align-items:center}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#042026;border:none;padding:14px 20px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(5,150,125,0.12)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:10px;color:var(--muted);cursor:pointer}
+    footer{padding:18px 28px;text-align:center;color:var(--muted);font-size:13px}
+    .top-actions{display:flex;gap:10px;align-items:center}
+    .toggle{padding:8px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.04);background:transparent}
+    @media(max-width:760px){.card{grid-template-columns:1fr;align-items:center}.cover{height:220px}} 
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">G</div>
+      <div>
+        <h1>ProDownload</h1>
+        <div style="font-size:12px;color:var(--muted)">Fast. Secure. Simple.</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="copyLink" class="btn-ghost" title="Copy download link">Copy Link</button>
+      <button id="themeToggle" class="toggle" aria-pressed="false">Light</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" role="main">
+      <div class="cover">
+        <img src="https://images.unsplash.com/photo-1605902711622-cfb43c44367e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Game cover">
+      </div>
+      <div class="meta">
+        <h2 id="gameTitle">Amazing Adventure — Demo Edition</h2>
+        <p id="gameDesc">A short professional description of the game. Replace this text with your own summary; keep it 1–2 lines to stay clean.</p>
+
+        <div class="info">
+          <div class="pill" id="version">Version: 1.0</div>
+          <div class="pill" id="size">Size: 250 MB</div>
+          <div class="pill" id="os">Platform: Windows</div>
+        </div>
+
+        <div class="download-row">
+          <!-- IMPORTANT: Replace DOWNLOAD_URL with your real file link. Use a full https:// URL to a .zip/.exe/.apk etc. -->
+          <a id="downloadBtn" class="btn-primary" href="https://example.com/your-game.zip" download="Amazing-Adventure.zip">⬇️ Download Now</a>
+          <button id="mirrorBtn" class="btn-ghost">Mirror</button>
+          <div style="flex:1"></div>
+        </div>
+
+        <div style="margin-top:16px;font-size:13px;color:var(--muted)">
+          <strong>Note:</strong> Make sure the file URL is hosted on a server or storage with sufficient bandwidth (Google Drive direct link, Amazon S3, Cloudflare, or your own hosting). If you want direct download without a redirect page, the hosting must provide a direct file URL and CORS should not block it.
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> ProDownload — Built for simple, direct game downloads.
+  </footer>
+
+  <script>
+    // Small client logic: theme, copy link, year
+    const btn = document.getElementById('themeToggle');
+    const body = document.documentElement;
+    const yearEl = document.getElementById('year');
+    yearEl.textContent = new Date().getFullYear();
+
+    // set theme from localStorage or prefers
+    const stored = localStorage.getItem('theme');
+    if(stored){body.setAttribute('data-theme', stored); btn.textContent = stored==='light' ? 'Dark' : 'Light'; btn.setAttribute('aria-pressed', stored==='light')}
+    else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches){body.setAttribute('data-theme','light'); btn.textContent='Dark'; btn.setAttribute('aria-pressed', 'true')}
+
+    btn.addEventListener('click', ()=>{
+      const cur = bodChoose an owner
+y.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', cur);
+      localStorage.setItem('theme', cur);
+      btn.textContent = cur==='light' ? 'Dark' : 'Light';
+    });
+
+    // Copy download link
+    const copy = document.getElementById('copyLink');
+    const downloadBtn = document.getElementById('downloadBtn');
+    copy.addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(downloadBtn.href); copy.textContent='Copied' ; setTimeout(()=> copy.textContent='Copy Link',1500)}catch(e){alert('Copy failed — open link and copy manually.')}
+    });
+
+    // Mirror button example: open another link (replace if you have a mirror)
+    document.getElementById('mirrorBtn').addEventListener('click', ()=>{
+      window.open(downloadBtn.href, '_blank');
+    });
+
+    // Helpful tips: if you want the download to force immediately, ensure server sends proper headers
+  </script>
+</body>
+</html>
